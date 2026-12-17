@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark"><title>dxles // admin</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/noir.css"></head>
+<body><div class="bg" aria-hidden="true"></div>
+<header class="nav"><a class="logo" href="/">dxles<i>.</i></a>
+<nav class="menu"><a href="/">Checker</a><a href="/status">Status</a><a href="/admin" aria-current="page">Admin</a></nav>
+<span class="pill" id="who">locked</span></header>
+
+<main class="wrap" style="padding-top:28px;display:grid;gap:14px">
+  <div class="panel" id="lockedMsg" hidden>
+    <h2>Admin only</h2>
+    <p class="note">Unlock the checker page with an <b>admin</b> key first, then come back here.</p>
+    <a class="btn solid" href="/" style="margin-top:12px">go to checker</a>
+  </div>
+
+  <div id="adminArea" hidden style="display:grid;gap:14px">
+    <div class="panel">
+      <h2>Discord webhook <small id="hookState">—</small></h2>
+      <p class="note">Every newly found available username is posted to this channel. The URL is stored only on the server and is never sent back to the browser.</p>
+      <label for="hookUrl">Webhook URL</label>
+      <input id="hookUrl" type="password" autocomplete="off" placeholder="https://discord.com/api/webhooks/ID/TOKEN">
+      <div class="row2" style="margin-top:10px;align-items:center">
+        <button class="btn sm solid" id="hookSave">save</button>
+        <button class="btn sm bare" id="hookTest">send test</button>
+        <button class="btn sm bare" id="hookToggle">notifications: —</button>
+        <button class="btn sm bare" id="hookClear">remove webhook</button>
+      </div>
+      <p class="note" id="hookMsg"></p>
+    </div>
+
+    <div class="panel">
+      <h2>Telegram <small id="tgState">—</small></h2>
+      <p class="note">Create a bot with @BotFather, send it a message, and use your chat ID (get it from @userinfobot). The token is stored only on the server. Uses the same "notifications" switch as the webhook.</p>
+      <div class="row2">
+        <div><label for="tgToken">Bot token</label><input id="tgToken" type="password" autocomplete="off" placeholder="123456789:AAH..."></div>
+        <div><label for="tgChat">Chat ID</label><input id="tgChat" autocomplete="off" placeholder="123456789"></div>
+      </div>
+      <div class="row2" style="margin-top:10px;align-items:center">
+        <button class="btn sm solid" id="tgSave">save</button>
+        <button class="btn sm bare" id="tgTest">send test</button>
+        <button class="btn sm bare" id="tgClear">remove telegram</button>
+      </div>
+      <p class="note" id="tgMsg"></p>
+    </div>
+
+    <div class="panel">
+      <h2>Access keys <small id="keyCount"></small></h2>
+      <div style="overflow-x:auto"><table class="tbl"><thead><tr><th>Label</th><th>Role</th><th>Status</th><th>Created</th><th></th></tr></thead><tbody id="keyRows"></tbody></table></div>
+      <div class="row2" style="margin-top:12px;align-items:flex-end">
+        <div><label for="newLabel">New key label</label><input id="newLabel" maxlength="40" placeholder="vip-2"></div>
+        <div><label for="newRole">Role</label><select id="newRole"><option value="user">user (scan only)</option><option value="admin">admin</option></select></div>
+        <div style="flex:0 0 auto"><button class="btn solid" id="newKeyBtn">create key</button></div>
+      </div>
+      <div class="keybox" id="newKeyBox" hidden></div>
+      <p class="note" id="keyMsg"></p>
+    </div>
+  </div>
+</main>
+
+<script src="/noir.js"></script>
+<script>
+(async () => {
+  const $ = (s) => document.querySelector(s);
+  const { api, getKey } = window.noirAuth;
+  const say = (el, t, ok) => { el.textContent = t; el.className = 'note ' + (ok ? 'msg-ok' : 'msg-bad'); };
+
+  let info;
+  try { info = getKey() ? await api('auth', 'POST', { key: getKey() }) : null; } catch { info = null; }
+  if (!info || info.role !== 'admin') { $('#lockedMsg').hidden = false; $('#who').textContent = info ? 'not admin' : 'locked'; return; }
+  $('#who').textContent = 'admin: ' + info.label;
+  $('#adminArea').hidden = false;
+
+  let notify = true;
+  async function loadHook() {
+    const s = await api('settings');
+    notify = s.notify;
+    $('#hookState').textContent = s.webhookSet ? s.webhookPreview : 'not set';
+    $('#hookToggle').textContent = 'notifications: ' + (notify ? 'on' : 'off');
+    $('#tgState').textContent = s.telegramSet ? s.telegramPreview : 'not set';
+  }
+  $('#hookSave').onclick = async () => {
+    try { await api('settings', 'POST', { webhookUrl: $('#hookUrl').value }); $('#hookUrl').value = ''; say($('#hookMsg'), 'Saved.', true); loadHook(); }
+    catch (e) { say($('#hookMsg'), e.message, false); }
+  };
+  $('#hookClear').onclick = async () => { await api('settings', 'POST', { webhookUrl: '' }); say($('#hookMsg'), 'Webhook removed.', true); loadHook(); };
+  $('#hookToggle').onclick = async () => { await api('settings', 'POST', { notify: !notify }); loadHook(); };
+  $('#hookTest').onclick = async () => {
+    say($('#hookMsg'), 'Sending…', true);
+    try { await api('webhook/test', 'POST', {}); say($('#hookMsg'), 'Test message sent. Check your channel.', true); }
+    catch (e) { say($('#hookMsg'), e.message, false); }
+  };
+
+  $('#tgSave').onclick = async () => {
+    try { await api('settings', 'POST', { telegramToken: $('#tgToken').value, telegramChatId: $('#tgChat').value }); $('#tgToken').value = ''; say($('#tgMsg'), 'Saved.', true); loadHook(); }
+    catch (e) { say($('#tgMsg'), e.message, false); }
+  };
+  $('#tgClear').onclick = async () => { await api('settings', 'POST', { telegramToken: '', telegramChatId: '' }); say($('#tgMsg'), 'Telegram removed.', true); loadHook(); };
+  $('#tgTest').onclick = async () => {
+    say($('#tgMsg'), 'Sending…', true);
+    try { await api('telegram/test', 'POST', {}); say($('#tgMsg'), 'Test message sent. Check Telegram.', true); }
+    catch (e) { say($('#tgMsg'), e.message, false); }
+  };
+
+  const fmt = (d) => d ? new Date(d).toLocaleString() : '—';
+  async function loadKeys() {
+    const { keys } = await api('keys');
+    $('#keyCount').textContent = keys.length + ' keys';
+    $('#keyRows').replaceChildren(...keys.map((k) => {
+      const tr = document.createElement('tr');
+      const cell = (n) => { const td = document.createElement('td'); if (typeof n === 'string') td.textContent = n; else td.append(n); return td; };
+      const tag = (t, cls) => { const s = document.createElement('span'); s.className = 'tag ' + cls; s.textContent = t; return s; };
+      const act = document.createElement('div'); act.style.cssText = 'display:flex;gap:6px;justify-content:flex-end';
+      const tg = document.createElement('button'); tg.className = 'btn sm bare'; tg.textContent = k.active ? 'disable' : 'enable';
+      tg.onclick = async () => { try { await api('keys/' + k.id + '/toggle', 'POST', {}); loadKeys(); } catch (e) { say($('#keyMsg'), e.message, false); } };
+      const del = document.createElement('button'); del.className = 'btn sm bare'; del.textContent = 'delete';
+      del.onclick = async () => { if (!confirm('Delete key "' + k.label + '"?')) return; try { await api('keys/' + k.id, 'DELETE'); loadKeys(); } catch (e) { say($('#keyMsg'), e.message, false); } };
+      act.append(tg, del);
+      tr.append(cell(k.label), cell(tag(k.role, '')), cell(tag(k.active ? 'active' : 'disabled', k.active ? 'ok' : 'off')), cell(fmt(k.createdAt)), cell(act));
+      return tr;
+    }));
+  }
+  $('#newKeyBtn').onclick = async () => {
+    try {
+      const r = await api('keys', 'POST', { label: $('#newLabel').value, role: $('#newRole').value });
+      const box = $('#newKeyBox'); box.hidden = false; box.textContent = r.key;
+      say($('#keyMsg'), 'Copy this key now. It is shown only once.', true);
+      $('#newLabel').value = ''; loadKeys();
+    } catch (e) { say($('#keyMsg'), e.message, false); }
+  };
+
+  loadHook(); loadKeys();
+})();
+</script></body></html>

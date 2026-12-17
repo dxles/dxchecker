@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark"><title>dxles // status</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/noir.css"></head>
+<body><div class="bg" aria-hidden="true"></div>
+<header class="nav"><a class="logo" href="/">dxles<i>.</i></a>
+<nav class="menu"><a href="/">Checker</a><a href="/status" aria-current="page">Status</a><a href="/admin">Admin</a></nav>
+<span class="pill" id="msg">loading…</span></header>
+<main class="wrap" style="padding-top:32px"><div class="panel"><h2>Server status <small>auto-refresh 15s</small></h2>
+<div class="mini-stats">
+<div class="m-box"><span>Uptime</span><b id="up">—</b></div>
+<div class="m-box"><span>Proxies</span><b id="px">—</b></div>
+<div class="m-box"><span>Unique IPs</span><b id="uh">—</b></div>
+<div class="m-box"><span>/24 blocks</span><b id="us">—</b></div>
+<div class="m-box"><span>Marked bad</span><b id="bad" style="color:var(--bad)">—</b></div>
+<div class="m-box"><span>Cooling down</span><b id="cd" style="color:var(--warn)">—</b></div>
+<div class="m-box"><span>Saved hits</span><b id="ht" style="color:var(--ok)">—</b></div>
+<div class="m-box"><span>Webhook</span><b id="wh">—</b></div>
+<div class="m-box"><span>Telegram</span><b id="tg">—</b></div></div></div>
+<div class="panel" style="margin-top:14px"><h2>Discord answers by proxy type <small>since server start</small></h2>
+<div style="overflow-x:auto"><table class="tbl"><thead><tr><th>Type</th><th>OK</th><th>429</th><th>Failed</th><th>OK rate</th></tr></thead><tbody id="oc"></tbody></table></div>
+<p class="note">If one type shows mostly 429, that type's IPs are already burned on this endpoint. Remove it from your list.</p></div></main>
+<script src="/noir.js"></script>
+<script>
+(async()=>{const m=document.getElementById('msg');
+try{const d=await window.noirAuth.api('status');
+up.textContent=Math.floor(d.uptimeSec/60)+'m';px.textContent=d.proxies;uh.textContent=d.uniqueHosts;us.textContent=d.uniqueSubnets;bad.textContent=d.badProxies;cd.textContent=d.coolingDown;ht.textContent=d.hits;wh.textContent=d.webhook?'on':'off';tg.textContent=d.telegram?'on':'off';m.textContent='online';
+const rows=Object.entries(d.outcomes||{}).map(([k,v])=>{const tot=v.ok+v.r429+v.fail;const tr=document.createElement('tr');
+[k,v.ok,v.r429,v.fail,tot?Math.round(v.ok/tot*100)+'%':'—'].forEach(x=>{const td=document.createElement('td');td.textContent=x;tr.append(td)});return tr});
+document.getElementById('oc').replaceChildren(...rows);
+setTimeout(()=>location.reload(),15000);}
+catch(e){m.textContent='unlock on the checker page first';}})();
+</script></body></html>

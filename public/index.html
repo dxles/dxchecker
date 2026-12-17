@@ -1,0 +1,268 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#020202">
+<title>dxles // Noir Checker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/noir.css">
+</head>
+<body>
+<div class="bg" aria-hidden="true"></div>
+<div class="spot" aria-hidden="true"></div>
+
+<header class="nav">
+  <a class="logo" href="#top">dxles<i>.</i></a>
+  <nav class="menu">
+    <a href="#top" aria-current="page">Checker</a>
+    <a href="#panel">Console</a>
+    <a href="/status">Status</a>
+    <a href="/admin">Admin</a>
+  </nav>
+  <span style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+    <span class="pill" id="sessionBadge">KEY: LOCKED</span>
+    <span class="pill" id="proxyBadge">PROXIES: 0</span>
+    <button class="btn sm solid" id="openKeyBtn">enter key</button>
+    <button class="btn sm bare" id="logoutBtn" hidden>lock</button>
+  </span>
+</header>
+
+<main id="top">
+  <div class="wrap">
+    <section class="hero">
+      <span class="badge">api proxy sync &#183; key gated &#183; auto retry</span>
+      <h1>Noir <span class="soft">Checker</span></h1>
+      <p>Sync proxies from APIs, generate usernames, handle rate limits with automatic cooldown &amp; retry, and capture available names.</p>
+      <div class="cta">
+        <button class="btn solid" id="heroKeyBtn">unlock console</button>
+        <a class="btn bare" href="#panel">open panel</a>
+      </div>
+      <div class="tick" aria-hidden="true">
+        <span class="name" id="tname">a1b2</span>
+        <span class="state open">open</span>
+      </div>
+      <div class="stats" aria-hidden="true">
+        <div><b>API</b><span>live check</span></div>
+        <div><b>429</b><span>auto retry</span></div>
+        <div><b>0</b><span>dropped</span></div>
+      </div>
+    </section>
+
+    <div class="marq" aria-hidden="true">
+      <div>
+        <span>api proxy fetch</span><span>auto cooldown</span><span>random generator</span><span>key auth</span><span>instant export</span>
+        <span>api proxy fetch</span><span>auto cooldown</span><span>random generator</span><span>key auth</span><span>instant export</span>
+      </div>
+    </div>
+
+    <section class="sect" id="panel">
+      <div class="row2" style="justify-content:space-between;align-items:center;margin-bottom:10px">
+        <div>
+          <h2>Checker Console</h2>
+          <p class="fsub">Unlock with your key, pull proxies from APIs or paste your own, generate names, and start.</p>
+        </div>
+        <div style="display:flex;gap:8px;flex:0 0 auto">
+          <button class="btn sm bare" id="toggleProxyBox">proxies & api</button>
+        </div>
+      </div>
+
+      <div class="panel" id="proxyBox" hidden style="margin-bottom:14px">
+        <h2>Proxy Pool &amp; Provider APIs <small id="proxyCountSmall">ip:port · socks5://ip:port · user:pass@ip:port</small></h2>
+        <div class="row2">
+          <div>
+            <label for="proxyProviderSel">Provider</label>
+            <select id="proxyProviderSel">
+                  <option value="all" selected>All Built-in Providers (28)</option>
+                  <option value="proxyscrape_http">ProxyScrape HTTP</option>
+                  <option value="proxyscrape_socks4">ProxyScrape SOCKS4</option>
+                  <option value="proxyscrape_socks5">ProxyScrape SOCKS5</option>
+                  <option value="proxyscrape_cdn_all">ProxyScrape CDN All</option>
+                  <option value="proxifly_all">Proxifly All</option>
+                  <option value="proxifly_http">Proxifly HTTP</option>
+                  <option value="proxifly_socks4">Proxifly SOCKS4</option>
+                  <option value="proxifly_socks5">Proxifly SOCKS5</option>
+                  <option value="geonode_json">Geonode API</option>
+                  <option value="komutan_http">Komutan234 HTTP</option>
+                  <option value="komutan_socks4">Komutan234 SOCKS4</option>
+                  <option value="komutan_socks5">Komutan234 SOCKS5</option>
+                  <option value="monosans_http">Monosans HTTP</option>
+                  <option value="monosans_socks4">Monosans SOCKS4</option>
+                  <option value="monosans_socks5">Monosans SOCKS5</option>
+                  <option value="thespeedx_http">TheSpeedX HTTP</option>
+                  <option value="thespeedx_socks4">TheSpeedX SOCKS4</option>
+                  <option value="thespeedx_socks5">TheSpeedX SOCKS5</option>
+                  <option value="jetkai_http">JetKai HTTP</option>
+                  <option value="jetkai_socks4">JetKai SOCKS4</option>
+                  <option value="jetkai_socks5">JetKai SOCKS5</option>
+                  <option value="hookzof_socks5">HookzOF SOCKS5</option>
+                  <option value="roosterkid_http">RoosterKid HTTP</option>
+                  <option value="roosterkid_socks4">RoosterKid SOCKS4</option>
+                  <option value="roosterkid_socks5">RoosterKid SOCKS5</option>
+                  <option value="sunny9577_all">Sunny9577 All</option>
+                  <option value="clarketm_all">Clarketm All</option>
+                  <option value="mmpx12_http">MMPX12 HTTP</option>
+                </select>
+          </div>
+          <div>
+            <label for="proxyReplaceSel">Pool mode</label>
+            <select id="proxyReplaceSel">
+              <option value="false" selected>Merge with pool</option>
+              <option value="true">Replace pool (clean)</option>
+            </select>
+          </div>
+        </div>
+        <label for="proxyApiUrls">Custom Proxy API URLs (optional, https only, one per line)</label>
+        <textarea id="proxyApiUrls" style="min-height:70px" placeholder="https://your-proxy-provider.com/api/list..."></textarea>
+        <div class="row2" style="margin-top:8px;align-items:center">
+          <button class="btn sm solid" id="syncApiBtn">sync from apis</button>
+          <button class="btn sm bare" id="testProxiesBtn">test &amp; prune (discord)</button>
+          <button class="btn sm bare" id="saveProxyBtn">save manual list</button>
+          <span id="proxyMsg" style="color:var(--ok);font-size:12px;flex:1 1 100%"></span>
+        </div>
+        <label for="proxyRaw">Active Proxy List (proxies.txt)</label>
+        <textarea id="proxyRaw" placeholder="ip:port&#10;socks5://ip:port&#10;ip:port:user:pass"></textarea>
+      </div>
+
+      <div class="dash">
+        <div class="col">
+          <div class="panel">
+            <h2>Username Generator</h2>
+            <label for="genMode">Pattern</label>
+            <select id="genMode">
+              <option value="4l">4 Letters (abcd)</option>
+              <option value="3l">3 Letters (xyz)</option>
+              <option value="2l">2 Letters (ab)</option>
+              <option value="5l">5 Letters (abcde)</option>
+              <option value="3c">3 Alphanumeric (k9x)</option>
+              <option value="4c">4 Alphanumeric (k9x2)</option>
+              <option value="4d">4 Digits (1337)</option>
+              <option value="cvvc">CVVC Short (mira, zeno)</option>
+              <option value="sep">Dot / Underscore (a.bc, x_yz)</option>
+              <option value="word">By word (dai → 1dai, daiw, dai_x)</option>
+            </select>
+            <div id="wordBox" hidden>
+              <label for="genWord">Word(s), comma separated</label>
+              <input id="genWord" placeholder="dai, void, neo" maxlength="80" autocomplete="off">
+              <p class="note">Builds every variant with one letter/digit before or after, with _ or . between. Amount is ignored (max 2000).</p>
+            </div>
+            <div class="row2">
+              <div>
+                <label for="genCount">Amount</label>
+                <input id="genCount" type="number" value="50" min="1" max="2000">
+              </div>
+              <div style="display:flex;align-items:flex-end">
+                <button class="btn solid" id="genBtn" style="width:100%">generate</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel">
+            <h2>Queue <small id="queueCount">0 names</small></h2>
+            <textarea id="queueList" placeholder="One username per line..."></textarea>
+            <div class="row2" style="margin-top:8px">
+              <button class="btn sm bare" id="importBtn">import .txt</button>
+              <button class="btn sm bare" id="clearQueueBtn">clear queue</button>
+              <input type="file" id="importFile" accept=".txt,text/plain" hidden>
+            </div>
+            <div class="row2">
+              <div>
+                <label for="threadSel">Threads</label>
+                <select id="threadSel">
+                  <option value="1" selected>1 Thread</option>
+                  <option value="2">2 Threads</option>
+                  <option value="3">3 Threads</option>
+                  <option value="4">4 Threads</option>
+                  <option value="6">6 Threads</option>
+                </select>
+              </div>
+              <div>
+                <label for="delayInput">Delay (ms)</label>
+                <input id="delayInput" type="number" value="700" min="50">
+              </div>
+            </div>
+            <div class="row2">
+             <div>
+                <label for="proxySel">Routing</label>
+                <select id="proxySel">
+                  <option value="proxy" selected>Proxy Pool</option>
+                  <option value="api">API (Provider Sync)</option>
+                  <option value="direct">Direct IP</option>
+                </select>
+              </div>
+              <div>
+                <label for="retrySel">On 429 / Error</label>
+                <select id="retrySel">
+                  <option value="retry" selected>Auto Retry</option>
+                  <option value="skip">Skip</option>
+                </select>
+              </div>
+            </div>
+            <div class="row2" style="margin-top:12px">
+              <button class="btn solid" id="startBtn">start</button>
+              <button class="btn bare" id="stopBtn" disabled>stop</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <h2>Results</h2>
+          <div class="mini-stats">
+            <div class="m-box"><span>Checked</span><b id="stDone">0</b></div>
+            <div class="m-box"><span>Available</span><b id="stHit" style="color:var(--ok)">0</b></div>
+            <div class="m-box"><span>Taken</span><b id="stTaken" style="color:var(--bad)">0</b></div>
+            <div class="m-box"><span>429 / Err</span><b id="stErr" style="color:var(--warn)">0</b></div>
+          </div>
+
+          <div class="bar" aria-hidden="true"><i id="barFill"></i></div>
+          <div class="bar-meta"><span id="speedTxt"></span><span id="etaTxt"></span></div>
+
+          <div class="hits-box">
+            <div class="row2" style="justify-content:space-between;align-items:center">
+              <span style="font-size:11.5px;font-weight:600;color:var(--ok);letter-spacing:.08em">AVAILABLE HITS <small id="hitsNote" style="color:var(--dim);font-weight:500;letter-spacing:0;margin-left:6px"></small></span>
+              <span style="display:flex;gap:6px;flex:0 0 auto">
+                <button class="btn sm bare" id="copyHitsBtn">copy</button>
+                <button class="btn sm bare" id="dlHitsBtn">.txt</button>
+                <button class="btn sm bare" id="clearHitsBtn" hidden>delete</button>
+              </span>
+            </div>
+            <div class="hits-chips" id="hitsChips"></div>
+          </div>
+
+          <div class="row2" style="justify-content:space-between;align-items:center;margin-bottom:6px">
+            <span class="kicker">live log</span>
+            <button class="btn sm bare" id="clearFeedBtn" style="flex:0 0 auto">clear</button>
+          </div>
+          <div id="feed"></div>
+        </div>
+      </div>
+    </section>
+  </div>
+</main>
+
+<dialog id="keyDlg">
+  <h2>Enter Access Key</h2>
+  <p class="fsub" style="margin:0 0 10px">Unlock the checker console with your license key.</p>
+  <label for="keyInput">License Key</label>
+  <input id="keyInput" type="password" placeholder="DXLES-NOIR-2026">
+  <div class="err" id="keyErr"></div>
+  <div class="row2" style="margin-top:12px">
+    <button class="btn bare" id="closeDlgBtn">cancel</button>
+    <button class="btn solid" id="submitKeyBtn">unlock</button>
+  </div>
+</dialog>
+
+<footer>
+  <div class="blegal">
+    <span>dxles // noir checker</span>
+    <span><a href="#top">top</a></span>
+  </div>
+</footer>
+
+<script src="/noir.js"></script>
+<script src="/index.js"></script>
+</body>
+</html>
