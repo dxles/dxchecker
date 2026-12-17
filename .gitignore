@@ -1,0 +1,8 @@
+node_modules/
+keys.json
+data/
+proxies.txt
+.env
+*.log
+npm-debug.log*
+.DS_Store
